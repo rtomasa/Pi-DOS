@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **First boot:** Correct a stale FAT32 free-cluster count only when it is the
+  sole check error, then require a clean recheck before expanding. Other errors
+  retain recovery mode. Check both filesystems in the final image before release.
 - **VGA666 output:** Add a System checkbox, model-aware graphics support and
   automatic BOOT updates at clean shutdown. Save and reboot to switch outputs.
 - **Memory options:** Enable or disable XMS and EMS in DOS setup and the Windows

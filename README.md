@@ -9,6 +9,8 @@ Raspberry Pi. You work in DOS from startup to shutdown.
 
 **Current system version: 1.1.**
 
+[Changelog](CHANGELOG.md)
+
 **Development status:** basic boot and input have been confirmed on Pi 3, Pi 4
 and Pi 5. The shared image targets more boards, but those still need hardware
 testing. Peripheral and application compatibility varies; see

@@ -17,6 +17,23 @@ with tempfile.TemporaryDirectory(prefix='pi-dos-storage-log.') as temporary:
 int main(int argc, char **argv)
 {
     assert(argc == 3);
+    if (!strcmp(argv[1], "capture")) {
+        for (int large = 0; large < 2; ++large) {
+            int output;
+            pid_t child = pi_dos_storage_spawn(&output);
+            assert(child >= 0);
+            if (!child) {
+                puts("counter diagnostic");
+                if (large) for (int i = 0; i < 1000; ++i) puts("extra error");
+                _exit(1);
+            }
+            char text[64];
+            int result = pi_dos_storage_wait_capture(child, "capture", output, text, sizeof(text));
+            assert(result == (large ? -1 : 1));
+            if (!large) assert(!strcmp(text, "counter diagnostic\n"));
+        }
+        return 0;
+    }
     if (!strcmp(argv[1], "failure")) {
         pi_dos_storage_progress("Checking FAT32 before expansion...");
         int output;
@@ -45,6 +62,8 @@ int main(int argc, char **argv)
                     '-I' + str(ROOT / 'src/init'),
                     '-DPI_DOS_STORAGE_TTY="' + str(tty) + '"',
                     str(wrapper), '-o', str(binary)], check=True)
+    subprocess.run([str(binary), 'capture', str(report)], check=True,
+                   capture_output=True, timeout=10)
     result = subprocess.run([str(binary), 'failure', str(report)], check=True,
                             capture_output=True, timeout=10)
     data = report.read_bytes()

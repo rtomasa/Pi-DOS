@@ -186,7 +186,12 @@ fill the card. Expansion requires the expected Pi-DOS MBR signature
 label and no extra partitions. Foreign layouts and cards outside the current
 MBR addressing range are left unchanged.
 
-When growth is needed, the supervisor checks FAT without repairing it, changes
+When growth is needed, the supervisor checks FAT with `fsck.fat -n`. If the
+complete output from the pinned dosfstools 4.2 checker reports only a stale
+FSInfo free-cluster count, it updates just that counter while unmounted and
+requires a clean second check. Extra diagnostics, truncated output, invalid
+FSInfo metadata or a failed recheck retain read-only/recovery handling; general
+automatic filesystem repair is never enabled. It then changes
 the partition size through libfdisk, refreshes the kernel partition table,
 resizes FAT through libparted while unmounted, and checks FAT again. Existing
 files and BOOT are retained; the resizer is explicitly kept in FAT32 mode.
@@ -203,6 +208,9 @@ or a five-minute operation timeout lead to read-only/recovery handling.
 FAT32 is not journaled, so interruption during a metadata update can still
 cause damage. Host sparse-image resize checks on 2 GiB and 64 GiB images passed;
 ARM64 loop-device and physical-card acceptance remain separate open checks.
+Image verification also runs a read-only FAT check on both partitions extracted
+from the final SD image, rejecting stale counters and other filesystem errors
+before release packaging.
 
 ## 4. Boot, first setup and lifecycle
 

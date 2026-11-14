@@ -121,7 +121,7 @@ pid_t pi_dos_storage_spawn(int *output_fd)
     return child;
 }
 
-static void drain_output(int fd)
+static void drain_output(int fd, char *text, size_t capacity, size_t *length, bool *overflow)
 {
     /* Bound each pass so even a noisy tool cannot prevent timeout handling. */
     for (int pass = 0; fd >= 0 && pass < 16; ++pass) {
@@ -129,6 +129,15 @@ static void drain_output(int fd)
         ssize_t count = read(fd, buffer, sizeof(buffer));
         if (count < 0 && errno == EINTR) continue;
         if (count <= 0) break;
+        if (text) {
+            if ((size_t)count >= capacity - *length) *overflow = true;
+            else if (!*overflow) {
+                memcpy(text + *length, buffer, (size_t)count);
+                *length += (size_t)count;
+                text[*length] = 0;
+            }
+            if (memchr(buffer, 0, (size_t)count)) *overflow = true;
+        }
         capture(buffer, (size_t)count);
         /* Preserve the existing serial diagnostics as well. */
         size_t at = 0;
@@ -143,12 +152,21 @@ static void drain_output(int fd)
 
 int pi_dos_storage_wait(pid_t child, const char *name, int output_fd)
 {
+    return pi_dos_storage_wait_capture(child, name, output_fd, NULL, 0);
+}
+
+int pi_dos_storage_wait_capture(pid_t child, const char *name, int output_fd,
+                              char *text, size_t capacity)
+{
+    size_t length = 0;
+    bool overflow = text && (!capacity || output_fd < 0);
+    if (text && capacity) *text = 0;
     /* Keep the existing five-minute timeout and 100 ms polling interval. */
     struct timespec start, now, pause = {0, 100000000};
     clock_gettime(CLOCK_MONOTONIC, &start);
     int result = -1;
     for (;;) {
-        drain_output(output_fd);
+        drain_output(output_fd, text, capacity, &length, &overflow);
         int status;
         pid_t waited = waitpid(child, &status, WNOHANG);
         if (waited == child) {
@@ -170,12 +188,12 @@ int pi_dos_storage_wait(pid_t child, const char *name, int output_fd)
         }
         nanosleep(&pause, NULL);
     }
-    drain_output(output_fd);
+    drain_output(output_fd, text, capacity, &length, &overflow);
     if (output_fd >= 0) close(output_fd);
     clock_gettime(CLOCK_MONOTONIC, &now);
     pi_dos_storage_note("Pi-DOS: %s result=%d, elapsed=%ld seconds\n",
                         name, result, (long)(now.tv_sec - start.tv_sec));
-    return result;
+    return overflow ? -1 : result;
 }
 
 static void dos_text(FILE *file, const char *text, size_t length)

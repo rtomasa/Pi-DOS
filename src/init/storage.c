@@ -2,6 +2,7 @@
 /* Original project code; license selection remains pending. */
 #include "storage.h"
 #include "storage_log.h"
+#include "fat_summary.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <inttypes.h>
@@ -19,10 +20,6 @@
 #include <sys/sysmacros.h>
 #include <time.h>
 #include <unistd.h>
-
-#ifndef PI_DOS_FSCK_FAT
-#define PI_DOS_FSCK_FAT "/sbin/fsck.fat"
-#endif
 
 static uint16_t le16(const unsigned char *p)
 {
@@ -63,20 +60,6 @@ bool pi_dos_is_fat32_data(const char *device)
     uint64_t sectors;
     unsigned cluster;
     return fat32_info(device, &sectors, &cluster);
-}
-
-static int check_fat(const char *device)
-{
-    int output;
-    pid_t child = pi_dos_storage_spawn(&output);
-    if (child < 0) return -1;
-    if (!child) {
-        pi_dos_storage_note("Pi-DOS: command: %s -n %s\n", PI_DOS_FSCK_FAT, device);
-        execl(PI_DOS_FSCK_FAT, PI_DOS_FSCK_FAT, "-n", device, (char *)NULL);
-        pi_dos_storage_note("Pi-DOS: cannot execute %s: %s\n", PI_DOS_FSCK_FAT, strerror(errno));
-        _exit(127);
-    }
-    return pi_dos_storage_wait(child, "FAT32 check", output);
 }
 
 static PedExceptionOption fat_exception(PedException *exception)
@@ -236,7 +219,7 @@ int pi_dos_expand_data(const char *device)
                         " fat_sectors=%" PRIu64 " cluster_sectors=%u target=%" PRIu64 "\n",
                         disk, device, start, disk_sectors, sectors, fat_sectors, cluster_size, wanted);
     pi_dos_storage_progress("Checking FAT32 before expansion...");
-    int checked = check_fat(device);
+    int checked = pi_dos_check_fat(device);
     if (checked != 0) {
         pi_dos_storage_error("FAT32 check failed (%d); expansion stopped", checked);
         return -1;
@@ -305,7 +288,7 @@ int pi_dos_expand_data(const char *device)
         pi_dos_storage_error("Expanded FAT32 geometry does not match target");
         return -1;
     }
-    checked = check_fat(device);
+    checked = pi_dos_check_fat(device);
     if (checked != 0) {
         pi_dos_storage_error("FAT32 check after expansion failed (%d)", checked);
         return -1;

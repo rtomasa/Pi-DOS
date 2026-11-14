@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 from vga666 import analog_edid, boot_arguments
+from fat_check import check_partitions
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'output/buildroot-arm64'
@@ -349,6 +350,9 @@ def main():
                 'PI-DOS is not labelled FAT32')
         require(struct.unpack_from('<I', data_boot, 28)[0] == partitions[1]['start_sector'],
                 'PI-DOS hidden-sector offset is incorrect')
+    # Inspect the embedded filesystems, not just their labels or staging files.
+    # In particular, a stale FSInfo free count must block release packaging.
+    check_partitions(disk, partitions, OUT / 'host/sbin/fsck.fat')
     mcopy = OUT / 'host/bin/mcopy'
     data_volume = f'{disk}@@{partitions[1]["start_sector"] * 512}'
     for name in ('README.TXT', 'SYSTEM/REBOOT.BAT', 'SYSTEM/POWEROFF.BAT'):
@@ -618,6 +622,7 @@ def main():
                 'diagnostics_source_sha256': digest(ROOT / 'src/init/diagnostics.c'),
                 'storage_source_sha256': digest(ROOT / 'src/init/storage.c'),
                 'storage_log_source_sha256': digest(ROOT / 'src/init/storage_log.c'),
+                'fat_summary_source_sha256': digest(ROOT / 'src/init/fat_summary.c'),
                 'editor_sha256': digest(editor),
                 'arj_sha256': digest(arj),
                 'user_config_default_sha256': digest(target / 'pi-dos/PIDOS.CFG'),
