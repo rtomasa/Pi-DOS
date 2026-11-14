@@ -15,7 +15,7 @@ STEM = 'pi-dos-user-guide'
 
 TEMPLATE = r'''// Generated from pi-dos-user-guide.md by build-guide.py.
 // Edit the Markdown for content; edit TEMPLATE in the builder for shared styling.
-#set document(title: "Pi-DOS 1.1 User's Guide", author: "Pi-DOS", date: datetime(year: 2026, month: 11, day: 6))
+#set document(title: "Pi-DOS __PI_DOS_VERSION__ User's Guide", author: "Pi-DOS", date: datetime(year: 2026, month: 11, day: 14))
 #set text(font: "Nimbus Roman", size: 10.5pt, lang: "en", hyphenate: true)
 #set par(justify: true, leading: 4.6pt, first-line-indent: 0pt, spacing: 5.5pt)
 #set page(width: 155mm, height: 230mm, margin: (inside: 20mm, outside: 17mm, top: 21mm, bottom: 18mm), binding: left, header: none, footer: none)
@@ -66,7 +66,7 @@ TEMPLATE = r'''// Generated from pi-dos-user-guide.md by build-guide.py.
   set text(size: 8.6pt, weight: "bold", hyphenate: false)
   set par(justify: false)
   if calc.even(n) {
-    grid(columns: (8mm, 1fr), page-label, [Pi-DOS 1.1 User's Guide])
+    grid(columns: (8mm, 1fr), page-label, [Pi-DOS __PI_DOS_VERSION__ User's Guide])
   } else {
     grid(columns: (1fr, 8mm), align(right, title), align(right, page-label))
   }
@@ -80,22 +80,22 @@ TEMPLATE = r'''// Generated from pi-dos-user-guide.md by build-guide.py.
 #v(25mm)
 #text(size: 46pt, weight: "bold")[Pi-DOS]
 #v(3mm)
-#text(size: 20pt)[Version 1.1]
+#text(size: 20pt)[Version __PI_DOS_VERSION__]
 #v(7mm)
 #line(length: 100%, stroke: 1.1pt)
 #v(5mm)
 #text(size: 14pt)[A DOS-compatible computer\ for Raspberry Pi]
 #v(1fr)
-#text(size: 10pt)[Edition 3\ 7 November 2026]
+#text(size: 10pt)[Edition 4\ 14 November 2026]
 #pagebreak()
 
 // Verso / edition note.
 #v(12mm)
-#text(size: 17pt, weight: "bold")[Pi-DOS 1.1 User's Guide]
+#text(size: 17pt, weight: "bold")[Pi-DOS __PI_DOS_VERSION__ User's Guide]
 #v(6mm)
-#text(size: 10pt)[Edition 3 · 7 November 2026\ Source review: Pi-DOS 1.1 plus unreleased changes]
+#text(size: 10pt)[Edition 4 · 14 November 2026\ Source version: Pi-DOS __PI_DOS_VERSION__ (unreleased)]
 #v(8mm)
-#text(size: 10pt)[Updated against the Pi-DOS 1.1 project sources, setup documentation and technical reference. Setup, Turbo, XMS/EMS, VGA666 and storage-recovery improvements cover unreleased changes. This edition does not claim new physical hardware validation.]
+#text(size: 10pt)[Updated against the Pi-DOS __PI_DOS_VERSION__ project sources, setup documentation and technical reference. Setup, Turbo, XMS/EMS, VGA666 and storage-recovery improvements cover unreleased changes. This edition does not claim new physical hardware validation.]
 #v(4mm)
 #text(size: 10pt)[Names of example programs and files are illustrative. The MIDI SoundFonts and ROMs are bundled; games, Windows and some sound patches must be supplied separately where required.]
 #v(4mm)
@@ -270,7 +270,8 @@ def main():
     # The cover metadata is kept in Markdown for stand-alone reading, but emitted explicitly in Typst.
     body = md.split('<!-- FRONTMATTER -->',1)[1]
     parser = MarkdownIt('commonmark').enable('table')
-    source = TEMPLATE + '\n' + render(parser.parse(body))
+    version = (ROOT.parents[1] / 'VERSION').read_text().strip()
+    source = TEMPLATE.replace('__PI_DOS_VERSION__', version) + '\n' + render(parser.parse(body))
     typ = ROOT / (STEM + '.typ')
     typ.write_text(source)
     if args.source_only:

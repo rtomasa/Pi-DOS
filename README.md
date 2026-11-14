@@ -7,7 +7,7 @@ applications, programming tools and demoscene productions. It combines the
 DOSBox-X emulation engine with a small Linux system built specifically for the
 Raspberry Pi. You work in DOS from startup to shutdown.
 
-**Current system version: 1.1.**
+**Current system version: 1.2.**
 
 [Changelog](CHANGELOG.md)
 

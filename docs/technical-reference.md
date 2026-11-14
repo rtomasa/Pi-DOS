@@ -1,13 +1,13 @@
 # Pi-DOS technical reference and manual foundation
 
-Version covered: **Pi-DOS 1.1 plus unreleased changes**. Source review:
+Version covered: **Pi-DOS 1.2**. Source review:
 **7 November 2026**. Setup, Turbo, XMS/EMS, VGA666 and storage-recovery improvements describe
 the current source tree; they are newer than the published 1.1 build. See the
 [changelog](../CHANGELOG.md) for the release boundary.
 The original hardware evidence, feature audit and development history use the
 **Pi-DOS 1.0** baseline **`ff0c194`**, including 41 development commits from
 `8fb1e69`. Current behavior sections incorporate later source changes; historical
-results do not establish new physical hardware validation for version 1.1.
+results do not establish new physical hardware validation for version 1.2.
 
 This is the entry point for writing a Pi-DOS user manual. It explains the
 product's purpose, architecture, current behavior, configuration, hardware

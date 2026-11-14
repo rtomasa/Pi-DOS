@@ -1,10 +1,10 @@
-# Pi-DOS 1.1 User's Guide
+# Pi-DOS 1.2 User's Guide
 
 A DOS-compatible computer for Raspberry Pi
 
-Edition 3 · 7 November 2026
+Edition 4 · 14 November 2026
 
-Source review: Pi-DOS 1.1 plus unreleased changes
+Source version: Pi-DOS 1.2
 
 <!-- FRONTMATTER -->
 
@@ -18,7 +18,7 @@ You do not need to understand the underlying system to begin. This guide starts 
 
 ### About this guide
 
-This edition describes Pi-DOS 1.1, reviewed against the project sources on 7 November 2026. It includes Accept/Cancel setup controls, CPU profiles and faster Turbo speeds, CRT/LCD Turbo notifications, the bundled MIDI assets and Windows configuration and mixer controls. Existing installations may retain earlier settings. When this guide says *default*, it means the current fresh-image setting, unless stated otherwise.
+This edition describes Pi-DOS 1.2. It updates the guide reviewed on 7 November 2026 with the version change and the targeted first-boot FAT32 counter correction. It includes Accept/Cancel setup controls, CPU profiles and faster Turbo speeds, CRT/LCD Turbo notifications, the bundled MIDI assets and Windows configuration and mixer controls. Existing installations may retain earlier settings. When this guide says *default*, it means the current fresh-image setting, unless stated otherwise.
 
 Setup, Turbo, XMS/EMS, VGA666 and the storage-recovery improvements describe newer source changes
 that are not in the published 1.1 image. Use a build containing those changes
@@ -118,6 +118,8 @@ On a dual-HDMI board, default HDMI audio uses HDMI0, the connector nearest the U
 Pi-DOS may check and expand its data partition before reaching DOS. Allow it to finish; do not remove power during a storage operation. Expansion is restricted to the expected Pi-DOS layout. Unexpected layouts are left unchanged rather than formatted.
 
 Expansion stages are shown on the HDMI text console when available, including retries on later boots until expansion succeeds. Once storage fills the card, normal boots skip the resize procedure and add no expansion messages.
+
+If the only filesystem check error is a stale FAT32 free-cluster count, Pi-DOS 1.2 corrects that counter while the partition is unmounted and checks again. Expansion continues only after a clean check. Other errors keep the drive in read-only recovery mode.
 
 The startup table reports the physical board and selected emulated PC hardware. Its CPU, DOS memory, video and sound entries describe the configured environment. They do not mean that those components exist as physical PC expansion cards.
 
@@ -1733,9 +1735,9 @@ Preserve the original notices included with tools and data. Consult the reposito
 
 ### Editorial basis
 
-The first edition was prepared from `technical-reference.md`, reviewed 30 October 2026, covering Pi-DOS 1.0 at baseline `ff0c194`. This third edition updates user procedures against the Pi-DOS 1.1 source tree as of 7 November 2026, including the setup and Windows application documentation. It does not claim that new hardware tests were performed during writing.
+The first edition was prepared from `technical-reference.md`, reviewed 30 October 2026, covering Pi-DOS 1.0 at baseline `ff0c194`. The third edition updated user procedures against the Pi-DOS 1.1 source tree as of 7 November 2026, including the setup and Windows application documentation. It does not claim that new hardware tests were performed during writing.
 
-The review includes unreleased setup, Turbo, XMS/EMS, VGA666 and storage-recovery changes.
+The fourth edition updates the version references to Pi-DOS 1.2 and documents the targeted first-boot FAT32 counter correction. The review includes setup, Turbo, XMS/EMS, VGA666 and storage-recovery changes.
 Their inclusion here does not mean they shipped in the published 1.1 image.
 
 The supplied 1993 Microsoft MS-DOS 6 Concise User's Guide was used as a reference for organization, typography and procedure layout. This guide is independently written for Pi-DOS and does not imply Microsoft endorsement or that Microsoft DOS is included.

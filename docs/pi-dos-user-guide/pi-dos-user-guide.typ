@@ -1,6 +1,6 @@
 // Generated from pi-dos-user-guide.md by build-guide.py.
 // Edit the Markdown for content; edit TEMPLATE in the builder for shared styling.
-#set document(title: "Pi-DOS 1.1 User's Guide", author: "Pi-DOS", date: datetime(year: 2026, month: 11, day: 6))
+#set document(title: "Pi-DOS 1.2 User's Guide", author: "Pi-DOS", date: datetime(year: 2026, month: 11, day: 14))
 #set text(font: "Nimbus Roman", size: 10.5pt, lang: "en", hyphenate: true)
 #set par(justify: true, leading: 4.6pt, first-line-indent: 0pt, spacing: 5.5pt)
 #set page(width: 155mm, height: 230mm, margin: (inside: 20mm, outside: 17mm, top: 21mm, bottom: 18mm), binding: left, header: none, footer: none)
@@ -51,7 +51,7 @@
   set text(size: 8.6pt, weight: "bold", hyphenate: false)
   set par(justify: false)
   if calc.even(n) {
-    grid(columns: (8mm, 1fr), page-label, [Pi-DOS 1.1 User's Guide])
+    grid(columns: (8mm, 1fr), page-label, [Pi-DOS 1.2 User's Guide])
   } else {
     grid(columns: (1fr, 8mm), align(right, title), align(right, page-label))
   }
@@ -65,22 +65,22 @@
 #v(25mm)
 #text(size: 46pt, weight: "bold")[Pi-DOS]
 #v(3mm)
-#text(size: 20pt)[Version 1.1]
+#text(size: 20pt)[Version 1.2]
 #v(7mm)
 #line(length: 100%, stroke: 1.1pt)
 #v(5mm)
 #text(size: 14pt)[A DOS-compatible computer\ for Raspberry Pi]
 #v(1fr)
-#text(size: 10pt)[Edition 3\ 7 November 2026]
+#text(size: 10pt)[Edition 4\ 14 November 2026]
 #pagebreak()
 
 // Verso / edition note.
 #v(12mm)
-#text(size: 17pt, weight: "bold")[Pi-DOS 1.1 User's Guide]
+#text(size: 17pt, weight: "bold")[Pi-DOS 1.2 User's Guide]
 #v(6mm)
-#text(size: 10pt)[Edition 3 · 7 November 2026\ Source review: Pi-DOS 1.1 plus unreleased changes]
+#text(size: 10pt)[Edition 4 · 14 November 2026\ Source version: Pi-DOS 1.2 (unreleased)]
 #v(8mm)
-#text(size: 10pt)[Updated against the Pi-DOS 1.1 project sources, setup documentation and technical reference. Setup, Turbo, XMS/EMS, VGA666 and storage-recovery improvements cover unreleased changes. This edition does not claim new physical hardware validation.]
+#text(size: 10pt)[Updated against the Pi-DOS 1.2 project sources, setup documentation and technical reference. Setup, Turbo, XMS/EMS, VGA666 and storage-recovery improvements cover unreleased changes. This edition does not claim new physical hardware validation.]
 #v(4mm)
 #text(size: 10pt)[Names of example programs and files are illustrative. The MIDI SoundFonts and ROMs are bundled; games, Windows and some sound patches must be supplied separately where required.]
 #v(4mm)
@@ -120,7 +120,7 @@
 
 #heading(level: 2)[#text("About this guide")]#label("h-about-this-guide")
 
-#p[#text("This edition describes Pi-DOS 1.1, reviewed against the project sources on 7 November 2026. It includes Accept/Cancel setup controls, CPU profiles and faster Turbo speeds, CRT/LCD Turbo notifications, the bundled MIDI assets and Windows configuration and mixer controls. Existing installations may retain earlier settings. When this guide says ")#emph[#text("default")]#text(", it means the current fresh-image setting, unless stated otherwise.")]
+#p[#text("This edition describes Pi-DOS 1.2. It updates the guide reviewed on 7 November 2026 with the version change and the targeted first-boot FAT32 counter correction. It includes Accept/Cancel setup controls, CPU profiles and faster Turbo speeds, CRT/LCD Turbo notifications, the bundled MIDI assets and Windows configuration and mixer controls. Existing installations may retain earlier settings. When this guide says ")#emph[#text("default")]#text(", it means the current fresh-image setting, unless stated otherwise.")]
 
 #p[#text("Setup, Turbo, XMS/EMS, VGA666 and the storage-recovery improvements describe newer source changes") #text("that are not in the published 1.1 image. Use a build containing those changes") #text("for the corresponding instructions.")]
 
@@ -237,6 +237,8 @@
 #p[#text("Pi-DOS may check and expand its data partition before reaching DOS. Allow it to finish; do not remove power during a storage operation. Expansion is restricted to the expected Pi-DOS layout. Unexpected layouts are left unchanged rather than formatted.")]
 
 #p[#text("Expansion stages are shown on the HDMI text console when available, including retries on later boots until expansion succeeds. Once storage fills the card, normal boots skip the resize procedure and add no expansion messages.")]
+
+#p[#text("If the only filesystem check error is a stale FAT32 free-cluster count, Pi-DOS 1.2 corrects that counter while the partition is unmounted and checks again. Expansion continues only after a clean check. Other errors keep the drive in read-only recovery mode.")]
 
 #p[#text("The startup table reports the physical board and selected emulated PC hardware. Its CPU, DOS memory, video and sound entries describe the configured environment. They do not mean that those components exist as physical PC expansion cards.")]
 
@@ -1836,9 +1838,9 @@
 
 #heading(level: 2)[#text("Editorial basis")]#label("h-editorial-basis")
 
-#p[#text("The first edition was prepared from ")#inline-code("technical-reference.md")#text(", reviewed 30 October 2026, covering Pi-DOS 1.0 at baseline ")#inline-code("ff0c194")#text(". This third edition updates user procedures against the Pi-DOS 1.1 source tree as of 7 November 2026, including the setup and Windows application documentation. It does not claim that new hardware tests were performed during writing.")]
+#p[#text("The first edition was prepared from ")#inline-code("technical-reference.md")#text(", reviewed 30 October 2026, covering Pi-DOS 1.0 at baseline ")#inline-code("ff0c194")#text(". The third edition updated user procedures against the Pi-DOS 1.1 source tree as of 7 November 2026, including the setup and Windows application documentation. It does not claim that new hardware tests were performed during writing.")]
 
-#p[#text("The review includes unreleased setup, Turbo, XMS/EMS, VGA666 and storage-recovery changes.") #text("Their inclusion here does not mean they shipped in the published 1.1 image.")]
+#p[#text("The fourth edition updates the version references to Pi-DOS 1.2 and documents the targeted first-boot FAT32 counter correction. The review includes setup, Turbo, XMS/EMS, VGA666 and storage-recovery changes.") #text("Their inclusion here does not mean they shipped in the published 1.1 image.")]
 
 #p[#text("The supplied 1993 Microsoft MS-DOS 6 Concise User's Guide was used as a reference for organization, typography and procedure layout. This guide is independently written for Pi-DOS and does not imply Microsoft endorsement or that Microsoft DOS is included.")]
 

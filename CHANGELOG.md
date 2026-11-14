@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2 — 14 November 2026
 
 - **First boot:** Correct a stale FAT32 free-cluster count only when it is the
   sole check error, then require a clean recheck before expanding. Other errors
